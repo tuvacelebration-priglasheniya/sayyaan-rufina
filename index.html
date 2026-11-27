@@ -1,0 +1,1043 @@
+
+<!DOCTYPE html>
+<html lang="ty">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5e6e2">
+<title>Чалалга</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Great+Vibes&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --paper: #fffaf5;
+  --pink: #d9a19d;
+  --pink-dark: #a76f70;
+  --rose: #814e52;
+  --gold: #b99a70;
+  --ink: #765052;
+  --cream: #f8eeea;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #f7eae6;
+  color: var(--ink);
+  font-family: 'Cormorant Garamond', serif;
+  overflow-x: hidden;
+}
+
+body.locked {
+  overflow: hidden;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+#opening {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 24px 18px;
+  background:
+    radial-gradient(ellipse at center, #fff8f3 0%, #f8e9e5 62%, #efd9d6 100%);
+  transition: opacity 1s ease, visibility 1s ease;
+}
+
+#opening.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.opening-glow {
+  position: absolute;
+  width: 90vw;
+  height: 90vw;
+  max-width: 650px;
+  max-height: 650px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.32);
+  filter: blur(55px);
+}
+
+.envelope-wrap {
+  position: relative;
+  width: min(82vw, 540px);
+  height: min(112vw, 570px);
+  max-height: 65vh;
+  perspective: 1200px;
+  z-index: 2;
+}
+
+.envelope {
+  position: absolute;
+  width: 100%;
+  height: 72%;
+  bottom: 0;
+  background: #d9a19d;
+  border-radius: 2px;
+  box-shadow: 0 28px 60px rgba(116,72,73,.15);
+}
+
+.envelope::before,
+.envelope::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.envelope::before {
+  background: linear-gradient(145deg, #e3b0aa, #ce918e);
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+  z-index: 4;
+}
+
+.envelope::after {
+  background: #d49a96;
+  clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+  z-index: 5;
+}
+
+.envelope-flap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 54%;
+  background: #c88786;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transition: transform 1.1s cubic-bezier(.2,.7,.2,1);
+  z-index: 6;
+  backface-visibility: hidden;
+}
+
+.envelope-letter {
+  position: absolute;
+  left: 7%;
+  width: 86%;
+  height: 88%;
+  top: -12%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--paper);
+  border: 1px solid #d9bd9b;
+  box-shadow: 0 5px 25px rgba(105,67,65,.08);
+  z-index: 2;
+  transition: transform 1.25s cubic-bezier(.2,.7,.2,1);
+}
+
+.envelope-letter::before {
+  content: "✧";
+  position: absolute;
+  bottom: 20px;
+  color: var(--gold);
+  font-size: 27px;
+}
+
+.cover-word {
+  color: var(--rose);
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(54px, 12vw, 86px);
+  line-height: 1;
+  text-align: center;
+  transform: rotate(-4deg);
+}
+
+.seal {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  top: 49%;
+  transform: translate(-50%,-50%);
+  color: #f8eadb;
+  font-size: 34px;
+  transition: opacity .4s ease;
+}
+
+#opening.opened .envelope-flap {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+
+#opening.opened .envelope-letter {
+  transform: translateY(-55%);
+}
+
+#opening.opened .seal {
+  opacity: 0;
+}
+
+.opening-tap {
+  position: relative;
+  z-index: 3;
+  margin-top: 68px;
+  color: #a36f70;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  letter-spacing: .32em;
+  background: transparent;
+  border: 0;
+  padding: 14px;
+  text-transform: uppercase;
+  animation: softPulse 2.5s infinite;
+}
+
+@keyframes softPulse {
+  0%,100% { opacity: .65; }
+  50% { opacity: 1; }
+}
+
+#second-stage, #third-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at center, #fffaf5, #f5e4df 75%, #eed8d4);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .8s ease, visibility .8s ease;
+}
+
+#second-stage.show, #third-stage.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.stage-card {
+  width: min(88vw, 490px);
+  min-height: 570px;
+  max-height: 84vh;
+  padding: 55px 25px;
+  background: var(--paper);
+  border: 1px solid #d9bd9b;
+  box-shadow: 0 25px 70px rgba(103,63,66,.13);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transform: translateY(45px) scale(.96);
+  opacity: 0;
+  transition: transform 1s cubic-bezier(.2,.7,.2,1), opacity 1s ease;
+  position: relative;
+}
+
+#second-stage.show .stage-card,
+#third-stage.show .stage-card {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.stage-card::before,
+.stage-card::after {
+  content: "✧";
+  color: var(--gold);
+  font-size: 24px;
+  position: absolute;
+}
+
+.stage-card::before { top: 23px; }
+.stage-card::after { bottom: 23px; }
+
+.stage-title {
+  color: var(--rose);
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(43px, 10vw, 65px);
+  line-height: 1.2;
+  margin: 0 0 24px;
+}
+
+.stage-names {
+  color: var(--pink-dark);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px;
+  letter-spacing: .12em;
+  margin-bottom: 25px;
+}
+
+.stage-subtitle {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 23px;
+  line-height: 1.55;
+  color: #866466;
+  max-width: 330px;
+}
+
+.enter-button {
+  margin-top: 38px;
+  padding: 14px 38px;
+  border: 1px solid #c9a47e;
+  background: transparent;
+  color: var(--rose);
+  font-size: 15px;
+  letter-spacing: .2em;
+  transition: .3s;
+}
+
+.enter-button:active {
+  background: #f5e6e0;
+}
+
+#site {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1s ease;
+}
+
+#site.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+section {
+  position: relative;
+  padding: 90px 22px;
+  overflow: hidden;
+}
+
+.section-inner {
+  width: min(100%, 760px);
+  margin: 0 auto;
+}
+
+.ornament {
+  color: var(--gold);
+  text-align: center;
+  font-size: 27px;
+  letter-spacing: .5em;
+  margin: 28px 0;
+}
+
+.intro {
+  min-height: 85vh;
+  display: flex;
+  align-items: center;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at top, #fffaf5, transparent 65%),
+    #f7eae6;
+}
+
+.intro-text {
+  font-size: clamp(23px, 5vw, 31px);
+  line-height: 1.6;
+  color: #805b5e;
+  text-align: center;
+}
+
+.intro-text .lead {
+  display: block;
+  font-size: clamp(28px, 6vw, 39px);
+  color: var(--rose);
+  line-height: 1.35;
+  margin-bottom: 22px;
+}
+
+.event-section {
+  background: #fffaf5;
+}
+
+.event-heading {
+  text-align: center;
+  color: var(--gold);
+  font-size: 15px;
+  letter-spacing: .32em;
+  margin-bottom: 50px;
+}
+
+.event-card {
+  margin: 0 auto 75px;
+  text-align: center;
+  max-width: 570px;
+}
+
+.event-name {
+  color: var(--rose);
+  font-size: clamp(30px, 7vw, 43px);
+  letter-spacing: .12em;
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+.event-photo {
+  width: 100%;
+  max-height: 500px;
+  object-fit: cover;
+  display: block;
+  border: 9px solid #fff;
+  outline: 1px solid #e5d1bd;
+  box-shadow: 0 18px 45px rgba(99,64,65,.12);
+}
+
+.event-description {
+  font-size: 24px;
+  line-height: 1.5;
+  color: #846467;
+  margin: 25px auto 0;
+  max-width: 520px;
+}
+
+.home-illustration {
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  display: block;
+  filter: drop-shadow(0 15px 18px rgba(109,74,69,.1));
+}
+
+.closing-section {
+  background: linear-gradient(180deg, #f8ece7, #fffaf5);
+  text-align: center;
+  padding-top: 85px;
+  padding-bottom: 100px;
+}
+
+.closing-text {
+  font-size: clamp(23px, 5vw, 29px);
+  line-height: 1.65;
+  color: #805b5e;
+}
+
+.calendar-section {
+  background: #fffaf5;
+  text-align: center;
+}
+
+.calendar-note {
+  font-size: 25px;
+  color: #805b5e;
+  margin: 0 auto 38px;
+}
+
+.calendar {
+  max-width: 410px;
+  margin: 0 auto;
+  padding: 30px 23px;
+  background: #fff;
+  border: 1px solid #e5d2bd;
+  box-shadow: 0 15px 45px rgba(100,64,65,.08);
+}
+
+.calendar-month {
+  color: var(--rose);
+  font-size: 28px;
+  letter-spacing: .25em;
+  margin-bottom: 24px;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px 3px;
+  align-items: center;
+}
+
+.calendar-grid span {
+  height: 39px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #927477;
+  font-size: 19px;
+}
+
+.calendar-grid .chosen {
+  color: #fff;
+  background: var(--pink-dark);
+  border-radius: 50%;
+  position: relative;
+}
+
+.calendar-grid .chosen::after {
+  content: "♥";
+  position: absolute;
+  top: -9px;
+  right: -3px;
+  color: #b77b79;
+  font-size: 13px;
+}
+
+.countdown-title {
+  margin: 55px 0 22px;
+  color: var(--rose);
+  font-size: 27px;
+}
+
+.countdown {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.time-box {
+  min-width: 65px;
+  padding: 14px 10px;
+  background: #f7eae6;
+  border: 1px solid #e7d3c0;
+  color: var(--rose);
+  font-size: 29px;
+  letter-spacing: .04em;
+}
+
+.venue-section {
+  background: #f7eae6;
+  text-align: center;
+}
+
+.venue-title {
+  font-size: 30px;
+  letter-spacing: .18em;
+  color: var(--rose);
+  margin-bottom: 30px;
+}
+
+.venue-photo {
+  display: block;
+  width: 100%;
+  max-height: 470px;
+  object-fit: cover;
+  border: 9px solid #fffaf5;
+  outline: 1px solid #e5d2bd;
+  box-shadow: 0 18px 45px rgba(99,64,65,.12);
+}
+
+.venue-address {
+  font-size: 24px;
+  line-height: 1.5;
+  color: #805b5e;
+  margin: 28px 0;
+}
+
+.map-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid #c9a47e;
+  color: var(--rose);
+  text-decoration: none;
+  font-size: 23px;
+  background: #fffaf5;
+}
+
+.rsvp-section {
+  background: #fffaf5;
+  text-align: center;
+}
+
+.rsvp-title {
+  color: var(--rose);
+  font-size: clamp(27px, 6vw, 36px);
+  line-height: 1.35;
+  margin-bottom: 40px;
+}
+
+.rsvp-form {
+  max-width: 480px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.rsvp-form input[type="text"] {
+  width: 100%;
+  padding: 16px 14px;
+  margin-bottom: 25px;
+  border: 0;
+  border-bottom: 1px solid #cba9a0;
+  background: transparent;
+  outline: none;
+  color: var(--rose);
+  font-size: 20px;
+  border-radius: 0;
+}
+
+.rsvp-form input::placeholder {
+  color: #a98483;
+  opacity: 1;
+}
+
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 18px 0;
+  font-size: 22px;
+  color: #805b5e;
+}
+
+.radio-option input {
+  appearance: none;
+  width: 19px;
+  height: 19px;
+  border: 1px solid #b98d87;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.radio-option input:checked {
+  border: 6px solid var(--pink-dark);
+}
+
+.submit-button {
+  display: block;
+  margin: 38px auto 0;
+  padding: 15px 42px;
+  border: 1px solid #c9a47e;
+  background: #f7eae6;
+  color: var(--rose);
+  font-size: 17px;
+  letter-spacing: .15em;
+  transition: .3s;
+}
+
+.submit-button:active {
+  background: #edd8d3;
+}
+
+.form-status {
+  text-align: center;
+  color: var(--rose);
+  font-size: 19px;
+  margin-top: 20px;
+  display: none;
+}
+
+footer {
+  padding: 65px 20px 80px;
+  text-align: center;
+  background: #f5e6e2;
+  color: #805b5e;
+}
+
+.footer-title {
+  font-size: 25px;
+  letter-spacing: .12em;
+  margin-bottom: 15px;
+}
+
+.footer-names {
+  font-size: 31px;
+  color: var(--rose);
+  margin-bottom: 12px;
+}
+
+.footer-phone {
+  font-size: 23px;
+  color: #805b5e;
+  text-decoration: none;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 1s ease, transform 1s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 480px) {
+  section { padding: 72px 20px; }
+  .envelope-wrap { height: min(112vw, 500px); }
+  .opening-tap { margin-top: 55px; }
+  .stage-card { min-height: 510px; padding: 45px 20px; }
+  .event-card { margin-bottom: 65px; }
+  .calendar { padding: 25px 13px; }
+  .calendar-grid { gap: 5px 1px; }
+  .calendar-grid span { height: 35px; font-size: 17px; }
+}
+</style>
+</head>
+
+<body class="locked">
+
+<div id="opening">
+  <div class="opening-glow"></div>
+
+  <div class="envelope-wrap" id="first-envelope">
+    <div class="envelope">
+      <div class="envelope-letter">
+        <div class="cover-word">Чалалга</div>
+      </div>
+      <div class="envelope-flap"></div>
+      <div class="seal">❀</div>
+    </div>
+  </div>
+
+  <button class="opening-tap" id="open-first" aria-label="Чалалга">
+    ✧
+  </button>
+</div>
+
+<div id="second-stage">
+  <div class="stage-card">
+    <h1 class="stage-title">ҮШ ДАКПЫР ЧАЛАЛГА</h1>
+    <div class="stage-names">Саян и Руфина</div>
+    <div class="stage-subtitle">
+      Үш улуг байырлал.<br>
+      Чаңгыс өг-бүлениң өөрүшкүзү.
+    </div>
+    <button class="enter-button" id="open-second">Ажыдар</button>
+  </div>
+</div>
+
+<div id="third-stage">
+  <div class="stage-card">
+    <div class="stage-subtitle" style="font-size:clamp(27px,6vw,36px);">
+      Үш улуг байырлал.<br>
+      Чаңгыс өг-бүлениң өөрүшкүзү.
+    </div>
+    <button class="enter-button" id="open-third">Ажыдар</button>
+  </div>
+</div>
+
+<main id="site">
+
+  <section class="intro">
+    <div class="section-inner reveal">
+      <div class="ornament">✧ ❀ ✧</div>
+      <div class="intro-text">
+        <span class="lead">
+          Эргим, хүндүлүг төрелдеривис болгаш чоок өңнүктеривис!
+        </span>
+        Өг-бүлевистиң өлчей-кежиин, улуг өөрүшкүзүн үлежип,<br>
+        Бистиң эрттирер үш дакпыр байырлалывысче:
+      </div>
+      <div class="ornament">✧ ❀ ✧</div>
+    </div>
+  </section>
+
+  <section class="event-section">
+    <div class="section-inner">
+
+      <div class="event-card reveal">
+        <div class="event-name">АДРИАНА</div>
+        <img class="event-photo" src="1.jpg" alt="Адриана">
+        <p class="event-description">
+          Уруувус Адриананың үш харлаан «Хылбык дой» ёзулалынче
+        </p>
+      </div>
+
+      <div class="ornament">✧ ❀ ✧</div>
+
+      <div class="event-card reveal">
+        <div class="event-name">АЛДАР</div>
+        <img class="event-photo" src="2.jpg" alt="Алдар">
+        <p class="event-description">
+          Чаа төрүттүнген оглувус Алдарның «Дөжек-дою» байырынче
+        </p>
+      </div>
+
+      <div class="ornament">✧ ❀ ✧</div>
+
+      <div class="event-card reveal">
+        <div class="event-name">ӨГ-БАЖЫҢ НАЙЫРЫ</div>
+
+        <svg class="home-illustration" viewBox="0 0 520 390" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="housePaint" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fffaf5"/>
+              <stop offset="1" stop-color="#ead1c7"/>
+            </linearGradient>
+          </defs>
+          <path d="M80 175 L260 48 L440 175" fill="none" stroke="#a87570" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M115 160 L115 335 L405 335 L405 160 L260 65 Z" fill="url(#housePaint)" stroke="#b78c7c" stroke-width="4"/>
+          <path d="M220 335 L220 225 Q260 180 300 225 L300 335" fill="#d9a19d" stroke="#b78c7c" stroke-width="4"/>
+          <circle cx="282" cy="276" r="4" fill="#a87570"/>
+          <rect x="145" y="205" width="48" height="52" rx="2" fill="#f8e9df" stroke="#b78c7c" stroke-width="3"/>
+          <path d="M169 205 V257 M145 231 H193" stroke="#b78c7c" stroke-width="3"/>
+          <rect x="327" y="205" width="48" height="52" rx="2" fill="#f8e9df" stroke="#b78c7c" stroke-width="3"/>
+          <path d="M351 205 V257 M327 231 H375" stroke="#b78c7c" stroke-width="3"/>
+          <path d="M260 65 L260 28" stroke="#b78c7c" stroke-width="5"/>
+          <path d="M245 28 Q260 10 275 28" fill="none" stroke="#b78c7c" stroke-width="4"/>
+          <path d="M60 335 Q260 365 460 335" fill="none" stroke="#c9a47e" stroke-width="3"/>
+          <g fill="#c49a78">
+            <path d="M70 105 Q80 80 90 105 Q80 130 70 105Z"/>
+            <path d="M420 95 Q430 70 440 95 Q430 120 420 95Z"/>
+            <path d="M95 65 Q105 40 115 65 Q105 90 95 65Z"/>
+            <path d="M390 55 Q400 30 410 55 Q400 80 390 55Z"/>
+          </g>
+          <g fill="none" stroke="#c49a78" stroke-width="2">
+            <path d="M35 190 Q55 170 75 190 Q55 210 35 190Z"/>
+            <path d="M445 190 Q465 170 485 190 Q465 210 445 190Z"/>
+          </g>
+        </svg>
+
+        <p class="event-description">
+          Чаа бажыңывыстың «Өг-бажың найыры» байырлалынче
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="closing-section">
+    <div class="section-inner reveal">
+      <div class="ornament">✧ ❀ ✧</div>
+      <div class="closing-text">
+        Ак сүт дег арыг сеткиливистен Силер бүгүдени хүндүткелдии-биле чалап тур бис!<br>
+        Ажы-төлүвүстүң кежик-чолун, узун назынын йөрээп,<br>
+        Чаа бажыңывыстың оду-көзү кезээде чылыг, чырык болурун күзеп,<br>
+        Байырлыг аяк шайывысче моорлап келиңер!
+      </div>
+      <div class="ornament">✧ ❀ ✧</div>
+    </div>
+  </section>
+
+  <section class="calendar-section">
+    <div class="section-inner reveal">
+
+      <div class="calendar-note">
+        Бо хүннү силер-биле кады үлежиксеп тур бис
+      </div>
+
+      <div class="calendar">
+        <div class="calendar-month">XI · XII · 2026</div>
+        <div class="calendar-grid" id="calendar-grid"></div>
+      </div>
+
+      <div class="countdown-title">Ужурашкыже чедир:</div>
+      <div class="countdown">
+        <div class="time-box" id="days">00</div>
+        <div class="time-box" id="hours">00</div>
+        <div class="time-box" id="minutes">00</div>
+        <div class="time-box" id="seconds">00</div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="venue-section">
+    <div class="section-inner reveal">
+      <div class="venue-title">Эртирер чери</div>
+
+      <img class="venue-photo" src="3.jpg" alt="">
+
+      <p class="venue-address">
+        Кызыл хоорай,<br>
+        ул. Дружбы 1/8, 2 этаж.<br>
+        Банкетный зал «Хаан-Херети».
+        <br><br>
+        11.12.2026 · 15:00
+      </p>
+
+      <a class="map-link"
+         href="https://yandex.ru/maps/?text=Кызыл%2C%20ул.%20Дружбы%201%2F8"
+         target="_blank"
+         rel="noopener"
+         aria-label="Карта">⌖</a>
+    </div>
+  </section>
+
+  <section class="rsvp-section">
+    <div class="section-inner reveal">
+      <div class="rsvp-title">
+        Айтырыгларга харыылаптарыңарны Диледивис
+      </div>
+
+      <form class="rsvp-form" id="rsvp-form"
+            action="https://formspree.io/f/xoedbbad"
+            method="POST">
+
+        <input
+          type="text"
+          name="Адыңар"
+          placeholder="Адыңар (аттарыңар)"
+          required
+        >
+
+        <div class="radio-option">
+          <input type="radio" name="Келириниңер" value="чааскаан" required>
+          <label>чааскаан</label>
+        </div>
+
+        <div class="radio-option">
+          <input type="radio" name="Келириниңер" value="өөм ишти/өөм ээзи-биле">
+          <label>өөм ишти/өөм ээзи-биле</label>
+        </div>
+
+        <div class="radio-option">
+          <input type="radio" name="Келириниңер" value="арай барып шыдавас мен">
+          <label>арай барып шыдавас мен</label>
+        </div>
+
+        <button class="submit-button" type="submit">Харыылап</button>
+
+        <div class="form-status" id="form-status">✧</div>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <div class="ornament">✧ ❀ ✧</div>
+    <div class="footer-title">Хүндүткел-биле:</div>
+    <div class="footer-names">Саян и Руфина</div>
+    <a class="footer-phone" href="tel:89010188447">89010188447</a>
+  </footer>
+
+</main>
+
+<audio id="music" src="music.mp3" loop preload="auto"></audio>
+
+<script>
+const opening = document.getElementById('opening');
+const secondStage = document.getElementById('second-stage');
+const thirdStage = document.getElementById('third-stage');
+const site = document.getElementById('site');
+const music = document.getElementById('music');
+
+document.getElementById('open-first').addEventListener('click', () => {
+  opening.classList.add('opened');
+
+  music.volume = 0.35;
+  music.play().catch(() => {});
+
+  setTimeout(() => {
+    opening.classList.add('hide');
+    secondStage.classList.add('show');
+  }, 1500);
+});
+
+document.getElementById('open-second').addEventListener('click', () => {
+  secondStage.classList.remove('show');
+
+  setTimeout(() => {
+    thirdStage.classList.add('show');
+  }, 450);
+});
+
+document.getElementById('open-third').addEventListener('click', () => {
+  thirdStage.classList.remove('show');
+
+  setTimeout(() => {
+    document.body.classList.remove('locked');
+    site.classList.add('visible');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 700);
+});
+
+/* Календарь */
+const grid = document.getElementById('calendar-grid');
+const firstDay = new Date(2026, 11, 1).getDay();
+const daysInMonth = 31;
+
+for (let i = 0; i < 7; i++) {
+  const cell = document.createElement('span');
+  cell.textContent = '';
+  grid.appendChild(cell);
+}
+
+for (let day = 1; day <= daysInMonth; day++) {
+  const cell = document.createElement('span');
+  cell.textContent = day;
+
+  if (day === 11) {
+    cell.classList.add('chosen');
+  }
+
+  grid.appendChild(cell);
+}
+
+/* Отсчёт до встречи */
+const targetDate = new Date('2026-12-11T15:00:00+07:00').getTime();
+
+function updateCountdown() {
+  const now = Date.now();
+  let distance = Math.max(0, targetDate - now);
+
+  const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+  distance %= 1000 * 60 * 60 * 24;
+
+  const hours = Math.floor(distance / (1000 * 60 * 60));
+  distance %= 1000 * 60 * 60;
+
+  const minutes = Math.floor(distance / (1000 * 60));
+  distance %= 1000 * 60;
+
+  const seconds = Math.floor(distance / 1000);
+
+  document.getElementById('days').textContent = String(days).padStart(2,'0');
+  document.getElementById('hours').textContent = String(hours).padStart(2,'0');
+  document.getElementById('minutes').textContent = String(minutes).padStart(2,'0');
+  document.getElementById('seconds').textContent = String(seconds).padStart(2,'0');
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+/* Плавное появление разделов */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* Отправка анкеты */
+const form = document.getElementById('rsvp-form');
+const status = document.getElementById('form-status');
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const button = form.querySelector('button');
+  button.disabled = true;
+
+  try {
+    const response = await fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'Accept': 'application/json' }
+    });
+
+    if (response.ok) {
+      form.reset();
+      status.style.display = 'block';
+      button.textContent = '✓';
+    } else {
+      button.disabled = false;
+    }
+  } catch (error) {
+    button.disabled = false;
+  }
+});
+</script>
+
+</body>
+</html>
